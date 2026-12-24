@@ -1,0 +1,30 @@
+// Tipo en Eraser: Sequence Diagram
+title Secuencia de carga masiva desde Excel
+autoNumber on
+
+Operador [icon: user, color: blue]
+Panel [icon: react, color: blue, label: "Panel de carga"]
+API [icon: express, color: green, label: "API Express y multer"]
+Excel [icon: file-text, color: gray, label: "Librería xlsx"]
+BD [icon: postgres, color: purple, label: "PostgreSQL"]
+
+Operador > Panel: Selecciona el archivo Excel
+Panel > API: POST con el campo archivo
+API > Excel: Lee el archivo desde memoria
+Excel --> API: Filas de la hoja
+alt [label: Archivo sin registros válidos] {
+  API --> Panel: 400 con mensaje de error
+}
+else [label: Archivo válido] {
+  API > BD: BEGIN
+  API > BD: TRUNCATE de votos
+  API > BD: TRUNCATE de asambleista o candidato
+  loop [label: Por cada registro] {
+    API > BD: INSERT
+  }
+  API > BD: COMMIT
+  API --> Panel: 200 con total importado
+  Panel > API: Consulta los datos actualizados
+  API --> Panel: Listas y ranking
+}
+Panel --> Operador: Muestra el resultado

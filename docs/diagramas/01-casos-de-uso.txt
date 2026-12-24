@@ -1,0 +1,25 @@
+// Tipo en Eraser: Flow Chart
+title Casos de uso del Sistema de Votación
+direction right
+
+Operador [shape: oval, icon: user, color: blue, label: "Operador del sistema"]
+
+Sistema [color: gray, label: "Sistema de Votación del Comité Electoral"] {
+  CU01 [shape: oval, label: "CU-01 Iniciar sesión"]
+  CU02 [shape: oval, label: "CU-02 Iniciar nueva votación"]
+  CU03 [shape: oval, label: "CU-03 Importar asambleístas"]
+  CU04 [shape: oval, label: "CU-04 Importar cédula de sufragio"]
+  CU05 [shape: oval, label: "CU-05 Registrar voto"]
+  CU06 [shape: oval, label: "CU-06 Consultar ranking de votos"]
+  CU07 [shape: oval, label: "CU-07 Descargar reporte PDF"]
+  CU08 [shape: oval, label: "CU-08 Cerrar sesión"]
+}
+
+Operador > CU01
+Operador > CU02
+Operador > CU03
+Operador > CU04
+Operador > CU05
+Operador > CU06
+Operador > CU07
+Operador > CU08

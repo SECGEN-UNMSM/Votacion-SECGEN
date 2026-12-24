@@ -1,0 +1,33 @@
+// Tipo en Eraser: Sequence Diagram
+title Secuencia de registro de voto
+autoNumber on
+
+Operador [icon: user, color: blue]
+Interfaz [icon: react, color: blue, label: "Interfaz de votación"]
+Store [icon: layers, color: orange, label: "Store de votos"]
+API [icon: express, color: green, label: "API Express"]
+BD [icon: postgres, color: purple, label: "PostgreSQL"]
+
+Operador > Interfaz: Selecciona asambleísta y candidatos
+Interfaz > Interfaz: Valida mínimos y máximos
+Operador > Interfaz: Presiona Emitir voto
+Interfaz > Store: agregarVoto
+Store > API: POST /api/registrar-voto
+loop [label: Por cada una de las cuatro categorías] {
+  API > BD: SELECT registrar_voto
+  BD > BD: Inserta en votos y voto_candidato
+  BD > BD: Actualiza ha_votado si completó las cuatro
+  BD --> API: Resultado
+}
+alt [label: Registro correcto] {
+  API --> Store: 200 Voto registrado correctamente
+}
+else [label: Error en una categoría] {
+  API --> Store: 500 Error al registrar voto
+}
+Store > API: GET /api/ranking
+API --> Store: Ranking actualizado
+Store > API: GET /api/asambleistas
+API --> Store: Lista de asambleístas actualizada
+Store --> Interfaz: Nuevo estado
+Interfaz --> Operador: Muestra confirmación y ranking

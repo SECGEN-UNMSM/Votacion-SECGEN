@@ -1,0 +1,17 @@
+// Tipo en Eraser: Flow Chart
+title Navegación entre pantallas
+direction right
+
+Login [shape: oval, color: blue, label: "Inicio de sesión\n(ruta /)", wrap: off]
+Panel [color: green, label: "Panel principal\n(ruta /about)", wrap: off]
+Importar [color: green, label: "Pestaña Importar datos"]
+Votacion [color: orange, label: "Votación\n(ruta /home)", wrap: off]
+Reportes [color: purple, label: "Reportes\n(ruta /reportes)", wrap: off]
+
+Login > Panel: Credenciales válidas
+Panel > Importar: Importar datos
+Panel > Votacion: Votación
+Panel > Reportes: Reportes
+Votacion > Reportes: Finalizar y aceptar
+Reportes > Panel: Ir a inicio
+Panel > Login: Cerrar sesión

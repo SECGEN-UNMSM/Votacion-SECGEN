@@ -1,0 +1,33 @@
+// Tipo en Eraser: Flow Chart
+title Flujo operativo del proceso de votación
+direction down
+
+Inicio [shape: oval, color: green, label: "Inicio"]
+Sesion [label: "Iniciar sesión"]
+Cambio [shape: diamond, color: orange, label: "¿Cambió el padrón o la cédula?"]
+Importar [icon: upload, label: "Importar archivos Excel"]
+Reiniciar [label: "Iniciar nueva votación"]
+Elegir [icon: user, label: "Seleccionar asambleísta"]
+Marcar [label: "Elegir candidatos o abstención en las cuatro categorías"]
+Valido [shape: diamond, color: orange, label: "¿Las cuatro categorías son válidas?"]
+Emitir [label: "Emitir voto"]
+Pendientes [shape: diamond, color: orange, label: "¿Faltan asambleístas por votar?"]
+Finalizar [label: "Finalizar votación"]
+Reporte [icon: file-text, label: "Descargar reportes PDF"]
+Fin [shape: oval, color: red, label: "Fin"]
+
+Inicio > Sesion
+Sesion > Cambio
+Cambio > Importar: Sí
+Cambio > Reiniciar: No
+Importar > Elegir
+Reiniciar > Elegir
+Elegir > Marcar
+Marcar > Valido
+Marcar < Valido: No
+Valido > Emitir: Sí
+Emitir > Pendientes
+Elegir < Pendientes: Sí
+Pendientes > Finalizar: No
+Finalizar > Reporte
+Reporte > Fin
