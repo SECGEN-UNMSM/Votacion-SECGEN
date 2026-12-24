@@ -2,15 +2,17 @@ import { render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import ReportesPage from "../../app/reportes/page";
-import { VotosProvider } from "@/context/VotosContext";
-import { AsambleistaProvider } from "@/context/AsambleistasContext";
-import { CandidatoProvider } from "@/context/CandidatosContext";
+import { AppInitWrapper } from "@/components/AppInitWrapper";
+import { getAsambleistas } from "@/api/apiAsambleista";
+import { getCandidatos } from "@/api/apiCandidato";
+import { getRankings } from "@/api/apiVotos";
 
 /*Llamadas a API's */
 
 jest.mock("@/api/apiVotos", () => ({
   getRankings: jest.fn().mockResolvedValue([]),
   registrarVotos: jest.fn(),
+  reiniciarVotos: jest.fn(),
 }));
 
 jest.mock("@/api/apiCandidato", () => ({
@@ -24,19 +26,7 @@ jest.mock("@/api/apiAsambleista", () => ({
 /*Hooks */
 
 jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => {},
-}));
-
-jest.mock("@/hooks/useAsambleistas", () => ({
-  useAsambleistas: () => ({
-    fetchAsambleistas: jest.fn(),
-  }),
-}));
-
-jest.mock("@/hooks/useCandidatos", () => ({
-  useCandidatos: () => ({
-    fetchCandidatos: jest.fn(),
-  }),
+  useTheme: () => ({ isDark: false, toggleDarkMode: jest.fn() }),
 }));
 
 /*Componentes */
@@ -46,6 +36,7 @@ jest.mock("@/components/ToggleDarkMode", () => ({
 
 describe("ReportPage", () => {
   beforeEach(() => {
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
     Storage.prototype.getItem = jest.fn((key) => {
       if (key === "auth-token") return "fake-token";
       return null;
@@ -54,13 +45,9 @@ describe("ReportPage", () => {
 
   it("Debería de renderizar la página de reportes", async () => {
     render(
-      <AsambleistaProvider>
-        <CandidatoProvider>
-          <VotosProvider>
-            <ReportesPage></ReportesPage>
-          </VotosProvider>
-        </CandidatoProvider>
-      </AsambleistaProvider>
+      <AppInitWrapper>
+        <ReportesPage></ReportesPage>
+      </AppInitWrapper>
     );
 
     expect(
@@ -70,6 +57,12 @@ describe("ReportPage", () => {
       screen.getByRole("button", { name: /ir a inicio/i })
     ).toBeInTheDocument();
 
-    await waitFor(() => {}); // Espera a que se termine de ejcutar el useEffect
+    // Espera a que termine la carga inicial de los stores
+    await waitFor(() => {
+      expect(screen.queryByText(/cargando datos/i)).not.toBeInTheDocument();
+    });
+    expect(getAsambleistas).toHaveBeenCalledTimes(1);
+    expect(getCandidatos).toHaveBeenCalledTimes(1);
+    expect(getRankings).toHaveBeenCalledTimes(1);
   });
 });

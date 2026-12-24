@@ -4,8 +4,16 @@ import { RankingVotosCandidato } from "@/components/CardsRankingVotos/tablaVotos
 import { mockCandidatosOrdenados } from "@/lib/mocks";
 
 jest.mock("@/components/ui/scroll-area", () => ({
-  ScrollArea: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="scroll-area-mock">{children}</div>
+  ScrollArea: ({
+    children,
+    className,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <div data-testid="scroll-area-mock" className={className}>
+      {children}
+    </div>
   ),
 }));
 
@@ -19,8 +27,8 @@ describe("RankingVotosCandidato", () => {
     render(
       <RankingVotosCandidato
         loadingRanking={true}
-        rankingVotos={[]}
         candidatosOrdenados={[]}
+        state={true}
       />
     );
 
@@ -29,56 +37,45 @@ describe("RankingVotosCandidato", () => {
     expect(screen.queryByTestId("scroll-area-mock")).not.toBeInTheDocument();
   });
 
-  it("Debería mostrar un mensaje de 'No hay candidatos' cuando rankingVotos está vacío", () => {
-    render(
+  it("Debería ocultar o mostrar los votos según el valor de state", () => {
+    const { rerender } = render(
       <RankingVotosCandidato
         loadingRanking={false}
-        rankingVotos={[]}
-        candidatosOrdenados={[]}
+        candidatosOrdenados={mockCandidatosOrdenados}
+        state={false}
       />
     );
+    expect(screen.getByTestId("scroll-area-mock")).toHaveClass("opacity-0");
 
-    expect(screen.getByText("No hay candidatos")).toBeInTheDocument();
-    expect(screen.queryByTestId("loader-mock")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("scroll-area-mock")).not.toBeInTheDocument();
+    rerender(
+      <RankingVotosCandidato
+        loadingRanking={false}
+        candidatosOrdenados={mockCandidatosOrdenados}
+        state={true}
+      />
+    );
+    expect(screen.getByTestId("scroll-area-mock")).toHaveClass("opacity-100");
   });
 
   it("Debería renderizar la lista de candidatos cuando se tiene datos", () => {
     render(
       <RankingVotosCandidato
         loadingRanking={false}
-        rankingVotos={[
-          {
-            idcandidato: 11,
-            nombre_candidato: "Juan Carlos",
-            categoria: "Docentes Asociados",
-            codigo_facultad: "13",
-            total_votos: "15",
-          },
-        ]}
         candidatosOrdenados={mockCandidatosOrdenados}
+        state={true}
       />
     );
 
     expect(screen.getByTestId("scroll-area-mock")).toBeInTheDocument();
     expect(screen.queryByText("Cargando datos...")).not.toBeInTheDocument();
-    expect(screen.queryByText("No hay candidatos")).not.toBeInTheDocument();
   });
 
   it("Debería mostrar la información de cada candidato", () => {
     render(
       <RankingVotosCandidato
         loadingRanking={false}
-        rankingVotos={[
-          {
-            idcandidato: 11,
-            nombre_candidato: "Juan Carlos",
-            categoria: "Docentes Asociados",
-            codigo_facultad: "13",
-            total_votos: "15",
-          },
-        ]}
         candidatosOrdenados={mockCandidatosOrdenados}
+        state={true}
       />
     );
 
@@ -103,20 +100,12 @@ describe("RankingVotosCandidato", () => {
     expect(tercerItem).toHaveTextContent("9");
   });
 
-  it("Debería renderizar una lista vacía si candidatosOrdenados está vacío pero rankingVotos tiene datos", () => {
+  it("Debería renderizar una lista vacía si candidatosOrdenados está vacío", () => {
     render(
       <RankingVotosCandidato
         loadingRanking={false}
-        rankingVotos={[
-          {
-            idcandidato: 11,
-            nombre_candidato: "Juan Carlos",
-            categoria: "Docentes Asociados",
-            codigo_facultad: "13",
-            total_votos: "15",
-          },
-        ]}
         candidatosOrdenados={[]}
+        state={true}
       />
     );
 

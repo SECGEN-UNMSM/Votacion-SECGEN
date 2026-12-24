@@ -1,0 +1,25 @@
+// Tipo en Eraser: Flow Chart
+title Compilación y entrega de una versión
+direction right
+
+Cambios [icon: github, color: blue, label: "Cambios integrados en main"]
+Pruebas [label: "Ejecutar pruebas y lint"]
+Correcto [shape: diamond, color: orange, label: "¿Resultado conforme?"]
+Corregir [color: red, label: "Corregir"]
+Version [icon: tag, label: "Actualizar versión en tauri.conf.json"]
+Url [icon: settings, label: "Verificar baseURL de producción"]
+Exportar [icon: react, label: "Exportación estática de Next.js"]
+Empaquetar [icon: rust, label: "Compilación y empaquetado Tauri"]
+Verificar [icon: monitor, label: "Probar el instalador"]
+Etiqueta [icon: github, color: green, label: "Crear etiqueta de versión"]
+
+Cambios > Pruebas
+Pruebas > Correcto
+Correcto > Corregir: No
+Corregir > Pruebas
+Correcto > Version: Sí
+Version > Url
+Url > Exportar
+Exportar > Empaquetar
+Empaquetar > Verificar
+Verificar > Etiqueta

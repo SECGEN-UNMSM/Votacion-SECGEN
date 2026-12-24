@@ -1,0 +1,30 @@
+// Tipo en Eraser: Cloud Architecture
+title Arquitectura general del sistema
+direction right
+
+Operador [icon: user, color: blue, label: "Operador del sistema"]
+
+Equipo [icon: monitor, color: blue, label: "Equipo de votación"] {
+  Tauri [icon: rust, label: "Contenedor Tauri 2"] {
+    Interfaz [icon: react, label: "Interfaz Next.js y React"]
+    PluginHttp [icon: rust, label: "Plugin HTTP de Tauri"]
+  }
+}
+
+Servidor [icon: server, color: green, label: "Servidor backend en Render"] {
+  Api [icon: express, label: "API REST Express 5"]
+  MotorPdf [icon: file-text, label: "Generador PDF pdfmake"]
+  LectorExcel [icon: upload, label: "Lector Excel multer y xlsx"]
+}
+
+Datos [icon: database, color: orange, label: "Capa de datos"] {
+  Postgres [icon: postgres, label: "PostgreSQL"]
+}
+
+Operador > Interfaz: Usa la aplicación
+Interfaz > PluginHttp: Consultas, votos y reportes
+PluginHttp > Api: HTTPS y JSON
+Interfaz > Api: Carga de archivos Excel
+Api > MotorPdf: Datos del ranking
+Api > LectorExcel: Archivo en memoria
+Api > Postgres: Consultas SQL

@@ -1,0 +1,52 @@
+// Tipo en Eraser: Flow Chart
+title Componentes del frontend
+direction right
+
+Inicio [icon: react, color: blue, label: "AppInitWrapper"]
+
+Paginas [icon: monitor, color: blue, label: "src/app"] {
+  PagLogin [label: "Inicio de sesión"]
+  PagAbout [label: "Panel principal"]
+  PagHome [label: "Votación"]
+  PagReportes [label: "Reportes"]
+}
+
+Componentes [icon: react, color: green, label: "src/components"] {
+  CompCarga [label: "PanelCargaMasiva", wrap: off]
+  CompVotacion [label: "SistemaVotacion", wrap: off]
+  CompLista [label: "ListaCandidatos", wrap: off]
+  CompRanking [label: "RankingVotos", wrap: off]
+  CompReportes [label: "ReportesPDF", wrap: off]
+}
+
+Estado [icon: layers, color: orange, label: "src/store con Zustand"] {
+  StoreTema [label: "useThemeStore", wrap: off]
+  StoreAsambleistas [label: "useAsambleistasStore", wrap: off]
+  StoreCandidatos [label: "useCandidatosStore", wrap: off]
+  StoreVotos [label: "useVotosStore", wrap: off]
+}
+
+ClienteApi [icon: settings, color: purple, label: "src/api"]
+Backend [icon: server, color: gray, label: "API REST"]
+
+PagAbout > CompCarga
+PagHome > CompVotacion
+PagReportes > CompReportes
+CompVotacion > CompLista
+CompVotacion > CompRanking
+CompReportes > CompRanking
+CompVotacion > StoreAsambleistas
+CompVotacion > StoreCandidatos
+CompVotacion > StoreVotos
+CompRanking > StoreVotos
+Paginas > StoreTema: Tema
+Inicio > Estado: Carga inicial
+StoreVotos > StoreAsambleistas: Refresca
+StoreAsambleistas > ClienteApi
+StoreCandidatos > ClienteApi
+StoreVotos > ClienteApi
+ClienteApi > Backend
+CompCarga > Backend: Envío de Excel
+CompCarga > Estado: Actualiza los datos
+PagAbout > StoreVotos: Nueva votación
+CompReportes > Backend: Descarga de PDF

@@ -1,0 +1,23 @@
+// Tipo en Eraser: Sequence Diagram
+title Secuencia de generación de reporte PDF
+autoNumber on
+
+Operador [icon: user, color: blue]
+Reportes [icon: react, color: blue, label: "ReportesPDF"]
+API [icon: express, color: green, label: "API Express"]
+BD [icon: postgres, color: purple, label: "PostgreSQL"]
+PDF [icon: file-text, color: gray, label: "pdfmake"]
+
+Operador > Reportes: Elige reporte general o por categoría
+Operador > Reportes: Presiona Descargar PDF
+Reportes > API: GET del reporte elegido
+loop [label: Por cada categoría incluida] {
+  API > BD: Consulta la vista de ranking
+  BD --> API: Candidatos y total de votos
+  API > BD: Cuenta las abstenciones
+  BD --> API: Total de abstenciones
+}
+API > PDF: Definición del documento
+PDF --> API: Contenido binario del PDF
+API --> Reportes: 200 application/pdf
+Reportes --> Operador: Descarga el archivo

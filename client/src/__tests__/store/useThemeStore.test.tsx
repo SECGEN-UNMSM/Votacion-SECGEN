@@ -1,8 +1,25 @@
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import { render, screen, act } from "@testing-library/react";
-import { ThemeProvider, ThemeContext } from "@/context/ThemeContext";
-import { useContext } from "react";
+import { AppInitWrapper } from "@/components/AppInitWrapper";
+import { useTheme } from "@/hooks/useTheme";
+import { useThemeStore } from "@/store/useThemeStore";
+
+/*Llamadas a API's */
+
+jest.mock("@/api/apiVotos", () => ({
+  getRankings: jest.fn().mockResolvedValue([]),
+  registrarVotos: jest.fn(),
+  reiniciarVotos: jest.fn(),
+}));
+
+jest.mock("@/api/apiCandidato", () => ({
+  getCandidatos: jest.fn().mockResolvedValue([]),
+}));
+
+jest.mock("@/api/apiAsambleista", () => ({
+  getAsambleistas: jest.fn().mockResolvedValue([]),
+}));
 
 let localStorageMock: { [key: string]: string } = {};
 
@@ -38,15 +55,10 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 /**
- * Componente que consume al contexto
+ * Componente que consume el store del tema
  */
 const TestThemeComponent = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("TestThemeComponent debe usarse dentro de ThemeProvider");
-  }
-
-  const { isDark, toggleDarkMode } = context;
+  const { isDark, toggleDarkMode } = useTheme();
 
   return (
     <div>
@@ -56,48 +68,52 @@ const TestThemeComponent = () => {
   );
 };
 
-const renderWithProvider = () => {
-  return render(
-    <ThemeProvider>
-      <TestThemeComponent />
-    </ThemeProvider>
-  );
+// AppInitWrapper inicializa el tema y carga los datos al montarse
+const renderWithWrapper = async () => {
+  await act(async () => {
+    render(
+      <AppInitWrapper>
+        <TestThemeComponent />
+      </AppInitWrapper>
+    );
+  });
 };
 
-describe("ThemeProvider", () => {
+describe("useThemeStore", () => {
   beforeEach(() => {
     mockLocalStorage.clear();
+    useThemeStore.setState({ isDark: false });
     (window.matchMedia as jest.Mock).mockClear();
 
     document.documentElement.className = "";
   });
 
-  it("Debería inicializar en modo oscuro si 'dark' está en localStorage", () => {
+  it("Debería inicializar en modo oscuro si 'dark' está en localStorage", async () => {
     mockLocalStorage.setItem("theme", "dark");
-    renderWithProvider();
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("true");
     expect(document.documentElement).toHaveClass("dark");
   });
 
-  it("Debería inicializar en modo claro si 'light' está en localStorage", () => {
+  it("Debería inicializar en modo claro si 'light' está en localStorage", async () => {
     mockLocalStorage.setItem("theme", "light");
-    renderWithProvider();
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("false");
     expect(document.documentElement).not.toHaveClass("dark");
   });
 
-  it("Debería inicializar en modo oscuro si el sistema lo prefiere y no hay nada en localStorage", () => {
+  it("Debería inicializar en modo oscuro si el sistema lo prefiere y no hay nada en localStorage", async () => {
     (window.matchMedia as jest.Mock).mockReturnValueOnce({ matches: true });
-    renderWithProvider();
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("true");
     expect(document.documentElement).toHaveClass("dark");
   });
 
-  it("Debería inicializar en modo claro por defecto", () => {
-    renderWithProvider();
+  it("Debería inicializar en modo claro por defecto", async () => {
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("false");
     expect(document.documentElement).not.toHaveClass("dark");
@@ -105,7 +121,7 @@ describe("ThemeProvider", () => {
 
   it("Debería cambiar a modo oscuro cuando se llama al boton toggle", async () => {
     const user = userEvent.setup();
-    renderWithProvider();
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("false");
     expect(document.documentElement).not.toHaveClass("dark");
@@ -124,7 +140,7 @@ describe("ThemeProvider", () => {
   it("Debería cambiar a modo claro cuando se llama al boton del toggle desde el modo oscuro", async () => {
     mockLocalStorage.setItem("theme", "dark");
     const user = userEvent.setup();
-    renderWithProvider();
+    await renderWithWrapper();
 
     expect(screen.getByTestId("is-dark-value")).toHaveTextContent("true");
 
@@ -139,13 +155,11 @@ describe("ThemeProvider", () => {
     expect(mockLocalStorage.getItem("theme")).toBe("light");
   });
 
-  it("No debería renderizar los hijos si el componente no está montado", () => {
-    const { container } = render(
-      <ThemeProvider>
-        <div>Hijo</div>
-      </ThemeProvider>
-    );
+  it("Debería renderizar los hijos una vez montado", async () => {
+    await renderWithWrapper();
 
-    expect(container).not.toBeEmptyDOMElement();
+    expect(
+      screen.getByRole("button", { name: /toggle theme/i })
+    ).toBeInTheDocument();
   });
 });

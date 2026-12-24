@@ -11,26 +11,18 @@ import { mockAsambleistas, mockCandidatosVotacion } from "@/lib/mocks";
 /**
  * Solución a los errores del componente Select en ShadCN
  */
-function createMockPointerEvent(
-  type: string,
-  props: PointerEventInit = {}
-): PointerEvent {
-  const event = new Event(type, props) as PointerEvent;
-  Object.assign(event, {
-    button: props.button ?? 0,
-    ctrlKey: props.ctrlKey ?? false,
-    pointerType: props.pointerType ?? "mouse",
-  });
-  return event;
-}
-
-window.PointerEvent = createMockPointerEvent as any;
-
 Object.assign(window.HTMLElement.prototype, {
   scrollIntoView: jest.fn(),
   releasePointerCapture: jest.fn(),
   hasPointerCapture: jest.fn(),
 });
+
+// jsdom no implementa ResizeObserver, requerido por el buscador (cmdk)
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 jest.mock("@/hooks/useAsambleistas", () => ({
   useAsambleistas: () => ({
@@ -52,12 +44,13 @@ const mockAgregarVoto = jest.fn();
 jest.mock("@/hooks/useVotos", () => ({
   useVotos: () => ({
     rankingVotos: [],
+    listaVotos: [],
     agregarVoto: mockAgregarVoto,
   }),
 }));
 
 jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => {},
+  useTheme: () => ({ isDark: false, toggleDarkMode: jest.fn() }),
 }));
 
 jest.mock("@/components/CardListaCandidatos/listaCandidatos", () => ({
@@ -190,7 +183,20 @@ describe("Componente SistemaVotacion", () => {
       }
 
       await waitFor(() => {
-        expect(botonEmitir).toBeDisabled(); // Aún no encuentro solución para habilitar el botón
+        expect(botonEmitir).toBeEnabled();
+      });
+
+      await user.click(botonEmitir);
+
+      expect(mockAgregarVoto).toHaveBeenCalledTimes(1);
+      expect(mockAgregarVoto).toHaveBeenCalledWith({
+        idasambleista: 1,
+        votos: [
+          { categoria: "Docentes Principales", idcandidatos: [11] },
+          { categoria: "Docentes Asociados", idcandidatos: [12] },
+          { categoria: "Docentes Auxiliares", idcandidatos: [13] },
+          { categoria: "Estudiantes", idcandidatos: [14] },
+        ],
       });
     });
 
@@ -211,6 +217,12 @@ describe("Componente SistemaVotacion", () => {
         await user.click(checkboxCandidato);
 
         expect(checkboxCandidato).not.toBeChecked();
+
+        // Sin abstención, el mismo candidato sí se puede seleccionar
+        await user.click(switchAbstencion);
+        await user.click(checkboxCandidato);
+
+        expect(checkboxCandidato).toBeChecked();
       });
     });
   });

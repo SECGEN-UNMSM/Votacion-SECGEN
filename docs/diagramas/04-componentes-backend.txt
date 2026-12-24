@@ -1,0 +1,38 @@
+// Tipo en Eraser: Flow Chart
+title Componentes del backend
+direction right
+
+Entrada [icon: server, color: blue, label: "index.js"]
+
+Rutas [icon: folder, color: green, label: "server/routes"] {
+  RutaAsambleista [label: "asambleista\n.routes.js", wrap: off]
+  RutaCandidato [label: "candidato\n.routes.js", wrap: off]
+  RutaVotos [label: "votos\n.routes.js", wrap: off]
+}
+
+Controladores [icon: settings, color: orange, label: "server/controllers"] {
+  CtrlAsambleista [label: "asambleista\n.controllers.js", wrap: off]
+  CtrlCandidato [label: "candidato\n.controllers.js", wrap: off]
+  CtrlVotos [label: "votos\n.controllers.js", wrap: off]
+}
+
+Recursos [icon: file-text, color: gray, label: "pdfmake2"] {
+  Fuentes [label: "Fuentes Roboto"]
+  Logo [label: "Logo UNMSM"]
+}
+
+Conexion [icon: database, color: purple, label: "server/src/db.js"]
+BaseDatos [shape: cylinder, icon: postgres, color: purple, label: "PostgreSQL"]
+
+Entrada > RutaAsambleista
+Entrada > RutaCandidato
+Entrada > RutaVotos
+RutaAsambleista > CtrlAsambleista
+RutaCandidato > CtrlCandidato
+RutaVotos > CtrlVotos
+CtrlAsambleista > Conexion
+CtrlCandidato > Conexion
+CtrlVotos > Conexion
+CtrlVotos > Fuentes
+CtrlVotos > Logo
+Conexion > BaseDatos

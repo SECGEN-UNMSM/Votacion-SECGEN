@@ -1,0 +1,35 @@
+// Tipo en Eraser: Entity Relationship Diagram
+title Modelo entidad relación
+notation crows-foot
+
+asambleista [icon: users, color: blue] {
+  idasambleista integer pk
+  nombre varchar not null
+  apellido varchar
+  ha_votado boolean default false
+}
+
+candidato [icon: user, color: green] {
+  idcandidato integer pk
+  nombre varchar not null
+  categoria categoria_enum
+  codigo_facultad char(2) not null
+}
+
+votos [icon: file-text, color: orange] {
+  idvoto integer pk
+  idasambleista integer fk not null
+  fecha timestamp default current_timestamp
+  es_abstencion boolean default false
+  categoria varchar
+}
+
+voto_candidato [icon: layers, color: purple] {
+  idvotocandidato integer pk
+  idvoto integer fk
+  idcandidato integer fk not null
+}
+
+votos.idasambleista > asambleista.idasambleista
+voto_candidato.idvoto > votos.idvoto
+voto_candidato.idcandidato > candidato.idcandidato
