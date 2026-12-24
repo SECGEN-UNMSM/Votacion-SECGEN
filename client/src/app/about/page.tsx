@@ -91,7 +91,7 @@ export default function About() {
             <CardHeader className="flex justify-center items-center bg-[var(--bg-title)] py-2 rounded-md dark:bg-black">
               <h2 className="text-center font-bold text-xl">
                 {
-                  activeTab === "nosotros" ? "Acera de Nosotros" : "Importar datos"
+                  activeTab === "nosotros" ? "Acerca de Nosotros" : "Importar datos"
                 }
               </h2>
             </CardHeader>
