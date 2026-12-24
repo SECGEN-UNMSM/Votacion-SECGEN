@@ -6,7 +6,7 @@ import AboutPage from "../../app/about/page";
 /* Hooks */
 
 jest.mock("@/hooks/useTheme", () => ({
-  useTheme: () => {},
+  useTheme: () => ({ isDark: false, toggleDarkMode: jest.fn() }),
 }));
 
 /* Componentes */
@@ -21,6 +21,11 @@ jest.mock("next/navigation", () => ({
 }));
 
 describe("AboutPage", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    localStorage.setItem("auth-token", "fake-token");
+  });
+
   it("Debería de renderizar la página de About", () => {
     render(<AboutPage />);
 
@@ -31,7 +36,7 @@ describe("AboutPage", () => {
       screen.getByRole("button", { name: /nosotros/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /votación/i })
+      screen.getByRole("button", { name: "Votación" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /reportes/i })
@@ -52,7 +57,7 @@ describe("AboutPage", () => {
 
   it("Debería de redirigir si presiona en votación", () => {
     render(<AboutPage />);
-    const button = screen.getByRole("button", { name: /votación/i });
+    const button = screen.getByRole("button", { name: "Votación" });
     fireEvent.click(button);
     expect(redirect).toHaveBeenCalledWith("/home");
   });
@@ -68,6 +73,13 @@ describe("AboutPage", () => {
     render(<AboutPage />);
     const button = screen.getByRole("button", { name: /cerrar sesión/i });
     fireEvent.click(button);
+    expect(localStorage.getItem("auth-token")).toBeNull();
+    expect(redirect).toHaveBeenCalledWith("/");
+  });
+
+  it("Debería de redirigir al login si no hay una sesión iniciada", () => {
+    localStorage.removeItem("auth-token");
+    render(<AboutPage />);
     expect(redirect).toHaveBeenCalledWith("/");
   });
 });

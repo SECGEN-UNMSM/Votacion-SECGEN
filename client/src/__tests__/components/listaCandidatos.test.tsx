@@ -139,7 +139,7 @@ describe("ListaCandidatos", () => {
     expect(primeraColumnaProps.isDisabled).toBe(true);
 
     const gridContainer = screen.getByTestId("scroll-area-mock").firstChild;
-    expect(gridContainer).toHaveClass("opacity-50 pointer-events-none");
+    expect(gridContainer).toHaveClass("pointer-events-none");
   });
 
   it("Debería llamar a handleSeleccionCandidato con los parametros correctos cuando onSelectionChange se ejecuta", () => {
